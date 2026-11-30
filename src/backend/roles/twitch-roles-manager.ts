@@ -92,13 +92,21 @@ class TwitchRolesManager extends TypedEmitter<Events> {
             return;
         }
 
-        this._subscribers = (await TwitchApi.subscriptions.getSubscriptions())
-            .map(m => ({
-                id: m.userId,
-                username: m.userName,
-                displayName: m.userDisplayName,
-                subTier: this.getRoleForSubTier(m.tier)
-            }));
+        this._subscribers = [];
+        (await TwitchApi.subscriptions.getSubscriptions())
+            .forEach((m) => {
+                const i = this._subscribers.findIndex(s => s.id === m.userId);
+                if (i > -1) {
+                    this._subscribers[i].subTier = this.getRoleForSubTier(m.tier);
+                } else {
+                    this._subscribers.push({
+                        id: m.userId,
+                        username: m.userName,
+                        displayName: m.userDisplayName,
+                        subTier: this.getRoleForSubTier(m.tier)
+                    });
+                }
+            });
 
         this._subscribersLastLoadedAt = Date.now();
     }
