@@ -220,6 +220,7 @@
                                         text="Configure"
                                         type="default"
                                         size="small"
+                                        ng-if="canConfigurePlugin(plugin)"
                                         ng-click="configurePlugin(plugin)"
                                     />
                                     <button
@@ -289,6 +290,10 @@
                     const next = !(plugin.config.enabled !== false);
                     plugin.config.enabled = next;
                     pluginsService.setPluginEnabled(plugin.config.id, next);
+                };
+
+                $scope.canConfigurePlugin = function(plugin) {
+                    return !!plugin.details?.parametersSchema?.length;
                 };
 
                 $scope.configurePlugin = function(plugin) {
