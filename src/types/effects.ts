@@ -34,10 +34,10 @@ export type EffectTriggerResponse = {
     };
 };
 
-export type EffectOutput = {
+export type EffectOutput<Outputs = Record<string, unknown>> = {
     label: string;
     description: string;
-    defaultName: string;
+    defaultName: keyof Outputs;
 };
 
 export type EffectDependencies = {
@@ -95,7 +95,7 @@ export type OverlayInstance = {
     overlayInstance: string;
 };
 
-export type EffectDefinition<EffectModel = unknown> = {
+export type EffectDefinition<EffectModel = unknown, EffectOutputs = Record<string, unknown>> = {
     id: string;
     name: string;
     description: string;
@@ -106,19 +106,19 @@ export type EffectDefinition<EffectModel = unknown> = {
     triggers?: TriggerType[] | TriggersObject;
     dependencies?: EffectDependencies | Array<"chat">;
     showWhenDependenciesNotMet?: boolean;
-    outputs?: EffectOutput[];
+    outputs?: EffectOutput<EffectOutputs>[];
     /**
-         * If true, this effect cannot be aborted via the "Timeout" feature
-         */
+     * If true, this effect cannot be aborted via the "Timeout" feature
+     */
     exemptFromTimeouts?: boolean;
     /**
      * If true, this effect type cannot be set as "async" in the UI
      */
     exemptFromAsync?: boolean;
     /**
-         * Keys of the effect model that should be exempt from having variables replaced in them automatically.
-         * This is useful when you want to run variable replacement manually, or not at all.
-         */
+     * Keys of the effect model that should be exempt from having variables replaced in them automatically.
+     * This is useful when you want to run variable replacement manually, or not at all.
+     */
     keysExemptFromAutoVariableReplacement?: Array<keyof EffectModel>;
     /**
      * If true, this effect does nothing when triggered (ex Comment effect)
@@ -143,8 +143,8 @@ export type EffectInstance<EffectModel = unknown> = {
     [x: string]: unknown;
 };
 
-export type EffectType<EffectModel = unknown, OverlayData = unknown> = {
-    definition: EffectDefinition<EffectModel>;
+export type EffectType<EffectModel = unknown, OverlayData = unknown, Outputs = Record<string, unknown>> = {
+    definition: EffectDefinition<EffectModel, Outputs>;
     optionsTemplate: string;
     optionsController?: ($scope: EffectScope<EffectModel>, ...args: any[]) => void;
     optionsValidator?: (effect: EffectModel, $scope: EffectScope<EffectModel>) => string[];
@@ -153,7 +153,7 @@ export type EffectType<EffectModel = unknown, OverlayData = unknown> = {
         effect: EffectInstance<EffectModel>;
         trigger: Trigger;
         sendDataToOverlay: (data: OverlayData, overlayInstance?: string) => void;
-        outputs: Record<string, unknown>;
+        outputs?: Outputs;
         abortSignal: AbortSignal;
     }) => Awaitable<void | boolean | EffectTriggerResponse>;
     overlayExtension?: OverlayExtension<OverlayData>;
