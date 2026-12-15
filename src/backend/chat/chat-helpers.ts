@@ -5,6 +5,7 @@ import {
     parseChatMessage
 } from "@twurple/chat";
 import type { EventSubAutoModMessageHoldV2Event } from "@twurple/eventsub-base";
+import { randomUUID } from "crypto";
 
 import type {
     FirebotChatMessage,
@@ -252,7 +253,7 @@ class FirebotChatHelpers {
         const isGigantified = msg.tags.get("msg-id") === "gigantified-emote-message";
         const isGif = msg.tags.has("gifs") && !!msg.tags.get("gifs")?.length;
         const firebotChatMessage: FirebotChatMessage = {
-            id: msg.tags.get("id"),
+            id: whisper === true ? randomUUID() : msg.tags.get("id"),
             username: msg.userInfo.userName,
             userId: msg.userInfo.userId,
             userDisplayName: msg.userInfo.displayName,
