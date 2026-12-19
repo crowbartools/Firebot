@@ -36,6 +36,10 @@ Examples of unacceptable behavior include:
 * Other conduct which could reasonably be considered inappropriate in a
   professional setting
 
+## Generative AI Policy
+
+While we understand that some people may find generative AI or LLM tools (e.g. ChatGPT, Copilot, Claude, Grok, etc.) useful, the use of these tools does not currently reflect the values of Firebot, the CrowbarTools team, or our community. Therefore, the use or discussion of use of generative AI tools, or the submission of code or other materials (including but not limited to text, images, video, audio, etc.) created using such tools, is prohibited within ANY CrowbarTools repository or official CrowbarTools space, including our Discord server. We will regularly re-evaluate this policy as these tools and the technology industry at large continue to evolve.
+
 ## Enforcement Responsibilities
 
 Community leaders are responsible for clarifying and enforcing our standards of
