@@ -51,7 +51,7 @@ export async function whenReady() {
     AccountAccess.loadAccountData(false);
 
     const { FirebotDeviceAuthProvider } = await import("../../../auth/firebot-device-auth-provider");
-    FirebotDeviceAuthProvider.setupDeviceAuthProvider();
+    await FirebotDeviceAuthProvider.setupDeviceAuthProvider();
 
     const { ConnectionManager } = await import("../../../common/connection-manager");
 
