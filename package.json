@@ -66,7 +66,7 @@
         "@lucide/vue": "^1.18.0",
         "@octokit/rest": "^22.0.0",
         "@seald-io/nedb": "^4.0.4",
-        "@tursodatabase/database": "^0.6.1",
+        "@tursodatabase/database": "^0.8.4",
         "@twurple/chat": "^8.2.0",
         "@twurple/eventsub-ws": "^8.2.0",
         "@types/tinycolor2": "^1.4.6",
