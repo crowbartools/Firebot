@@ -5,40 +5,102 @@
         .controller("rolesAndRanksController", function($scope, utilityService, viewerRolesService, viewerRanksService) {
 
             $scope.activeTab = 0;
+
+            /**
+             * Roles
+             */
             $scope.viewerRolesService = viewerRolesService;
 
-            $scope.showAddOrEditCustomRoleModal = (role) => {
-                utilityService.showModal({
-                    component: "addOrEditCustomRoleModal",
-                    breadcrumbName: "Add/Edit Custom Role",
-                    size: "sm",
-                    resolveObj: {
-                        role: () => role
-                    },
-                    closeCallback: (resp) => {
-                        const { action, role } = resp;
+            $scope.customRoleHeaders = [
+                {
+                    name: "NAME",
+                    icon: "fa-tag",
+                    dataField: "name",
+                    cellTemplate: `{{data.name}}`
+                },
+                {
+                    name: "MEMBERS",
+                    icon: "fa-user",
+                    cellTemplate: `{{data.viewers.length}}`
+                }
+            ];
 
-                        switch (action) {
-                            case "save":
-                                viewerRolesService.saveCustomRole(role);
+            $scope.customRoleMenuOptions = (item) => {
+                const options = [
+                    {
+                        html: `<a href ><i class="far fa-pen" style="margin-right: 10px;"></i> Edit</a>`,
+                        click: function () {
+                            viewerRolesService.showAddOrEditCustomRoleModal(item);
+                        }
+                    },
+                    {
+                        html: `<a href style="color: #fb7373;"><i class="far fa-trash-alt" style="margin-right: 10px;"></i> Delete</a>`,
+                        click: function () {
+                            viewerRolesService.showRoleDeleteModal(item);
+                        }
+                    }
+                ];
+
+                return options;
+            };
+
+            $scope.automaticRoleHeaders = [
+                {
+                    name: "NAME",
+                    icon: "fa-tag",
+                    dataField: "name",
+                    cellTemplate: `{{data.name}}`
+                },
+                {
+                    name: "TYPE",
+                    dataField: "type",
+                    cellTemplate: `{{data.type | capitalize}}`
+                },
+                {
+                    name: "MEMBERS",
+                    icon: "fa-user",
+                    cellTemplate: `{{memberCount}}`,
+                    cellController: ($scope) => {
+                        switch ($scope.data?.type) {
+                            case "twitch":
+                                $scope.memberCount = viewerRolesService.getViewersForTwitchRole($scope.data.id).length;
                                 break;
-                            case "delete":
-                                viewerRolesService.deleteCustomRole(role.id);
+
+                            case "firebot":
+                                $scope.memberCount = viewerRolesService.getViewersForFirebotRole($scope.data.id).length;
+                                break;
+
+                            case "team":
+                                $scope.memberCount = viewerRolesService.getTwitchTeamMembers($scope.data.id).length;
+                                break;
+
+                            default:
+                                $scope.memberCount = "";
                                 break;
                         }
                     }
-                });
-            };
+                }
+            ];
 
-            $scope.showViewTwitchRoleModal = (role) => {
-                utilityService.showModal({
-                    component: "viewTwitchRoleModal",
-                    breadcrumbName: "View Twitch Role",
-                    size: "sm",
-                    resolveObj: {
-                        role: () => role
-                    }
-                });
+            $scope.automaticRoleMenuOptions = (item) => {
+                const options = [
+                    ...(item.type === "twitch" ?
+                        [
+                            {
+                                html: `<a href ><i class="far fa-eye" style="margin-right: 10px;"></i> View</a>`,
+                                click: function () {
+                                    viewerRolesService.showViewTwitchRoleModal(item);
+                                }
+                            }
+                        ] : [
+                            {
+                                html: `<a href class="muted">No actions available</a>`
+                            }
+                        ]
+                    )
+                ];
+
+                return options;
             };
 
             /**
@@ -81,12 +143,13 @@
                         }
                     },
                     ...(item.mode === "auto" ?
-                        [{
-                            html: `<a href ><i class="far fa-calculator" style="margin-right: 10px;"></i> Recalculate Ranks</a>`,
-                            click: function () {
-                                viewerRanksService.showRecalculateRanksModal(item);
+                        [
+                            {
+                                html: `<a href ><i class="far fa-calculator" style="margin-right: 10px;"></i> Recalculate Ranks</a>`,
+                                click: function () {
+                                    viewerRanksService.showRecalculateRanksModal(item);
+                                }
                             }
-                        }
                         ] : []
                     ),
                     {

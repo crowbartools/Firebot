@@ -3,35 +3,43 @@
 const twitchRoles = [
     {
         id: "broadcaster",
-        name: "Streamer"
+        name: "Streamer",
+        type: "twitch"
     },
     {
         id: "mod",
-        name: "Moderator"
+        name: "Moderator",
+        type: "twitch"
     },
     {
         id: "vip",
-        name: "VIP"
+        name: "VIP",
+        type: "twitch"
     },
     {
         id: "sub",
-        name: "Subscriber"
+        name: "Subscriber",
+        type: "twitch"
     },
     {
         id: "tier1",
-        name: "Tier 1 Sub"
+        name: "Tier 1 Sub",
+        type: "twitch"
     },
     {
         id: "tier2",
-        name: "Tier 2 Sub"
+        name: "Tier 2 Sub",
+        type: "twitch"
     },
     {
         id: "tier3",
-        name: "Tier 3 Sub"
+        name: "Tier 3 Sub",
+        type: "twitch"
     },
     {
         id: "viewerlistbot",
-        name: "Known Bot"
+        name: "Known Bot",
+        type: "twitch"
     }
 ];
 

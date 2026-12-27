@@ -36,15 +36,29 @@ class CustomRolesManager extends TypedEmitter<Events> {
             async () => this.triggerUiRefresh()
         );
 
-        frontendCommunicator.onAsync("get-custom-roles", async () => this._customRoles);
+        frontendCommunicator.onAsync("custom-roles:get-custom-roles", async () => this._customRoles);
 
-        frontendCommunicator.on("save-custom-role", (role: CustomRole) => {
+        frontendCommunicator.on("custom-roles:save-custom-role", (role: CustomRole) => {
             this.saveCustomRole(role);
             this.triggerUiRefresh();
         });
 
-        frontendCommunicator.on("delete-custom-role", (roleId: string) => {
+        frontendCommunicator.on("custom-roles:save-all", (roles: CustomRole[]) => {
+            this.saveAllCustomRoles(roles);
+        });
+
+        frontendCommunicator.on("custom-roles:delete-custom-role", (roleId: string) => {
             this.deleteCustomRole(roleId);
+            this.triggerUiRefresh();
+        });
+
+        frontendCommunicator.on("custom-roles:add-viewer-to-role", (data: { roleId: string, viewer: BasicViewer }) => {
+            this.addViewerToRole(data.roleId, data.viewer);
+            this.triggerUiRefresh();
+        });
+
+        frontendCommunicator.on("custom-roles:remove-viewer-from-role", (data: { roleId: string, userId: string }) => {
+            this.removeViewerFromRole(data.roleId, data.userId);
             this.triggerUiRefresh();
         });
 
@@ -244,6 +258,28 @@ class CustomRolesManager extends TypedEmitter<Events> {
             this.logger.debug(`Saved role ${role.id} to file.`);
         } catch (error) {
             this.logger.warn("There was an error saving a role.", error);
+        }
+    }
+
+    saveAllCustomRoles(roles: CustomRole[]) {
+        this.logger.debug("Saving all custom roles");
+
+        try {
+            const newRoleDb: Record<string, CustomRole> = {};
+            const rolesDb = this.getCustomRolesDb();
+
+            for (const role of roles) {
+                newRoleDb[role.id] = role;
+            }
+
+            rolesDb.push("/", newRoleDb);
+
+            this._customRoles = newRoleDb;
+
+            this.logger.debug("Saved all custom roles to file.");
+            this.triggerUiRefresh();
+        } catch (error) {
+            this.logger.warn("There was an error saving all roles.", error);
         }
     }
 

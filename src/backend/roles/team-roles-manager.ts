@@ -8,6 +8,7 @@ interface TwitchTeam {
     mappedRole: {
         id: string;
         name: string;
+        type: "team";
     };
     members: Array<{
         id: string;
@@ -33,6 +34,10 @@ class TeamRolesManager {
             const roles = await this.getTeamRoles();
             return roles;
         });
+
+        frontendCommunicator.on("team-roles:get-team-members", (id: string) => {
+            return this._streamerTeams.find(t => t.mappedRole.id === id)?.members ?? [];
+        });
     }
 
     async loadTeamRoles(): Promise<void> {
@@ -48,7 +53,8 @@ class TeamRolesManager {
             this._streamerTeams.push({
                 mappedRole: {
                     id: team.id,
-                    name: team.displayName
+                    name: team.displayName,
+                    type: "team"
                 },
                 members: members.map((m) => {
                     return {

@@ -80,6 +80,10 @@ class ActiveUserHandler extends TypedEmitter<Events> {
             }
         });
 
+        frontendCommunicator.on("firebot-roles:get-active-chatters", () => {
+            return this.getAllActiveUsers();
+        });
+
         frontendCommunicator.onAsync("chat:ui-service-ready",
             async () => this.triggerUiRefresh()
         );

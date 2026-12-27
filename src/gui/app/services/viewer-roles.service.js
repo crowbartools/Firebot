@@ -10,28 +10,56 @@ const firebotRoleConstants = require("../../shared/firebot-roles");
         .factory("viewerRolesService", function(backendCommunicator, utilityService, accountAccess) {
             const service = {};
 
-            let customRoles = {};
+            let cachedCustomRoles = {};
             let teamRoles = [];
+            const firebotRoles = firebotRoleConstants.getFirebotRoles();
+            const twitchRoles = twitchRoleConstants.getTwitchRoles();
 
-            backendCommunicator.onAsync("custom-roles:custom-roles-updated", async (customRoleData) => {
-                if (customRoleData?.hasLegacyCustomRoles === true) {
-                    utilityService.showErrorModal("Firebot ran into an issue while migrating your custom roles to the new format. Please make sure your streamer account is logged in, then restart Firebot to try again. If you continue to receive this message, please reach out for support in our Discord.");
-                    return;
-                }
-
-                customRoles = customRoleData?.roles ?? {};
-            });
-
-            backendCommunicator.onAsync("team-roles:team-roles-updated", async (roles) => {
-                teamRoles = roles ?? [];
-            });
+            service.customRoles = [];
 
             service.getCustomRoles = function() {
-                return Object.values(customRoles);
+                return Object.values(cachedCustomRoles);
+            };
+
+            service.refreshCustomRoles = function() {
+                service.customRoles = service.getCustomRoles();
             };
 
             service.getCustomRole = function(id) {
-                return customRoles[id];
+                return cachedCustomRoles[id];
+            };
+
+            service.showAddOrEditCustomRoleModal = (role) => {
+                utilityService.showModal({
+                    component: "addOrEditCustomRoleModal",
+                    breadcrumbName: "Add/Edit Custom Role",
+                    size: "sm",
+                    resolveObj: {
+                        role: () => role
+                    },
+                    closeCallback: (resp) => {
+                        const { action, role } = resp;
+
+                        switch (action) {
+                            case "save":
+                                service.saveCustomRole(role);
+                                break;
+                        }
+                    }
+                });
+            };
+
+            service.showRoleDeleteModal = (role) => {
+                utilityService.showConfirmationModal({
+                    title: "Delete Role",
+                    question: `Are you sure you want to delete the "${role.name}" role?`,
+                    confirmLabel: "Delete"
+                })
+                    .then((confirmed) => {
+                        if (confirmed) {
+                            backendCommunicator.send("custom-roles:delete-custom-role", role.id);
+                        }
+                    });
             };
 
             service.addViewerToRole = function(roleId, viewer) {
@@ -39,17 +67,7 @@ const firebotRoleConstants = require("../../shared/firebot-roles");
                     return;
                 }
 
-                const role = service.getCustomRole(roleId);
-                if (!role) {
-                    return;
-                }
-
-                if (role.viewers.some(v => v.id === viewer.id)) {
-                    return;
-                }
-
-                role.viewers.push(viewer);
-                service.saveCustomRole(role);
+                backendCommunicator.send("custom-roles:add-viewer-to-role", { roleId, viewer });
             };
 
             service.removeViewerFromRole = function(roleId, userId) {
@@ -57,47 +75,37 @@ const firebotRoleConstants = require("../../shared/firebot-roles");
                     return;
                 }
 
-                const role = service.getCustomRole(roleId);
+                backendCommunicator.send("custom-roles:remove-viewer-from-role", { roleId, userId });
+            };
+
+            service.saveCustomRole = (role) => {
                 if (!role) {
                     return;
                 }
 
-                if (!role.viewers.some(v => v.id === userId)) {
-                    return;
-                }
-
-                role.viewers = role.viewers.filter(v => v.id !== userId);
-                service.saveCustomRole(role);
+                backendCommunicator.send("custom-roles:save-custom-role", role);
             };
 
-            service.saveCustomRole = function(role) {
-                if (!role) {
-                    return;
-                }
-
-                customRoles[role.id] = role;
-                backendCommunicator.send("save-custom-role", role);
-            };
-
-            service.deleteCustomRole = function(roleId) {
+            service.deleteCustomRole = (roleId) => {
                 if (!roleId) {
                     return;
                 }
 
-                delete customRoles[roleId];
-                backendCommunicator.send("delete-custom-role", roleId);
+                backendCommunicator.send("custom-roles:delete-custom-role", roleId);
+            };
+
+            service.saveAllCustomRoles = (roles) => {
+                backendCommunicator.send("custom-roles:save-all", roles);
             };
 
             service.getTeamRoles = function() {
                 return teamRoles;
             };
 
-            const firebotRoles = firebotRoleConstants.getFirebotRoles();
             service.getFirebotRoles = function() {
                 return firebotRoles;
             };
 
-            const twitchRoles = twitchRoleConstants.getTwitchRoles();
             service.getViewersForTwitchRole = (id) => {
                 switch (id) {
                     case "broadcaster":
@@ -121,6 +129,30 @@ const firebotRoleConstants = require("../../shared/firebot-roles");
                 }
             };
 
+            service.getViewersForFirebotRole = (id) => {
+                switch (id) {
+                    case "ActiveChatters":
+                        return backendCommunicator.fireEventSync("firebot-roles:get-active-chatters");
+                    default:
+                        return [];
+                }
+            };
+
+            service.getTwitchTeamMembers = (id) => {
+                return backendCommunicator.fireEventSync("team-roles:get-team-members", id) ?? [];
+            };
+
+            service.showViewTwitchRoleModal = (role) => {
+                utilityService.showModal({
+                    component: "viewTwitchRoleModal",
+                    breadcrumbName: "View Twitch Role",
+                    size: "sm",
+                    resolveObj: {
+                        role: () => role
+                    }
+                });
+            };
+
             service.updateModRoleForUser = (username, shouldBeMod) => {
                 backendCommunicator.send("update-user-mod-status", { username, shouldBeMod });
             };
@@ -133,6 +165,12 @@ const firebotRoleConstants = require("../../shared/firebot-roles");
                 return twitchRoles;
             };
 
+            service.automaticRoles = [
+                ...service.getTwitchRoles(),
+                ...service.getFirebotRoles(),
+                ...service.getTeamRoles()
+            ];
+
             service.getAllRoles = () => [
                 ...service.getTwitchRoles(),
                 ...service.getTeamRoles(),
@@ -141,7 +179,7 @@ const firebotRoleConstants = require("../../shared/firebot-roles");
             ];
 
             service.getRoleById = (id) => {
-                const customRole = customRoles[id];
+                const customRole = cachedCustomRoles[id];
                 if (customRole != null) {
                     return customRole;
                 }
@@ -158,6 +196,26 @@ const firebotRoleConstants = require("../../shared/firebot-roles");
                 const role = service.getRoleById(id);
                 return role != null;
             };
+
+            backendCommunicator.onAsync("custom-roles:custom-roles-updated", async (customRoleData) => {
+                if (customRoleData?.hasLegacyCustomRoles === true) {
+                    utilityService.showErrorModal("Firebot ran into an issue while migrating your custom roles to the new format. Please make sure your streamer account is logged in, then restart Firebot to try again. If you continue to receive this message, please reach out for support in our Discord.");
+                    return;
+                }
+
+                cachedCustomRoles = customRoleData?.roles ?? {};
+                service.refreshCustomRoles();
+            });
+
+            backendCommunicator.onAsync("team-roles:team-roles-updated", async (roles) => {
+                teamRoles = roles ?? [];
+
+                service.automaticRoles = [
+                    ...service.getTwitchRoles(),
+                    ...service.getFirebotRoles(),
+                    ...service.getTeamRoles()
+                ];
+            });
 
             backendCommunicator.send("custom-roles:ui-service-ready");
             backendCommunicator.send("team-roles:ui-service-ready");

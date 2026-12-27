@@ -3,9 +3,9 @@
 const firebotRoles = [
     {
         id: "ActiveChatters",
-        name: "Active Chat User"
+        name: "Active Chat User",
+        type: "firebot"
     }
 ];
 
 exports.getFirebotRoles = () => firebotRoles;
-
