@@ -84,8 +84,9 @@ const filter: EventFilter = {
 
             let twitchUserRoles = eventMeta.twitchUserRoles as string[];
 
-            // For sub tier-specific/known bot permission checking, we have to get live data
+            // For editor/sub tier-specific/known bot permission checking, we have to get live data
             if (twitchUserRoles == null
+                || value === "editor"
                 || value === "tier1"
                 || value === "tier2"
                 || value === "tier3"

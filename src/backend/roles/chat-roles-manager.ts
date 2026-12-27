@@ -105,6 +105,11 @@ class ChatRolesManager {
                 roles.push("mod");
             }
 
+            const editors = twitchRolesManager.getEditors();
+            if (editors.some(m => m.id === userId)) {
+                roles.push("editor");
+            }
+
             return roles;
         } catch (err) {
             this.logger.error("Failed to get user chat roles", err);

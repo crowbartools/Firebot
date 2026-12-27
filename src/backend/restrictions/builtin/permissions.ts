@@ -208,8 +208,9 @@ const model: RestrictionType<{
 
             let twitchUserRoles = triggerData.metadata.userTwitchRoles as string[];
 
-            // For sub tier-specific/known bot permission checking, we have to get live data
+            // For editor/sub tier-specific/known bot permission checking, we have to get live data
             if (twitchUserRoles == null
+                    || restrictionData.roleIds.includes("editor")
                     || restrictionData.roleIds.includes("tier1")
                     || restrictionData.roleIds.includes("tier2")
                     || restrictionData.roleIds.includes("tier3")

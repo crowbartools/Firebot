@@ -19,6 +19,7 @@ type Events = {
 class TwitchRolesManager extends TypedEmitter<Events> {
     private _vips: BasicViewer[] = [];
     private _moderators: BasicViewer[] = [];
+    private _editors: BasicViewer[] = [];
     private _subscribers: Subscriber[] = [];
     private _subscribersLastLoadedAt: number | null = null;
 
@@ -33,6 +34,7 @@ class TwitchRolesManager extends TypedEmitter<Events> {
         TwitchApi.moderation.on("moderator:removed", userId => this.removeModeratorFromModeratorsList(userId));
 
         frontendCommunicator.on("twitch-roles:get-moderators", () => this._moderators);
+        frontendCommunicator.on("twitch-roles:get-editors", () => this._editors);
         frontendCommunicator.on("twitch-roles:get-vips", () => this._vips);
         frontendCommunicator.on("twitch-roles:get-subscribers", () => this._subscribers);
     }
@@ -84,6 +86,22 @@ class TwitchRolesManager extends TypedEmitter<Events> {
     removeModeratorFromModeratorsList(userId: string): void {
         this._moderators = this._moderators.filter(v => v.id !== userId);
         this.emit("viewer-role-updated", userId, "mod", "removed");
+    }
+
+    async loadEditors(): Promise<void> {
+        const editors = await TwitchApi.channels.getEditors();
+        this._editors = await Promise.all(editors.map(async (m) => {
+            const user = await m.getUser();
+            return {
+                id: m.userId,
+                username: user.name,
+                displayName: user.displayName
+            };
+        }));
+    }
+
+    getEditors(): BasicViewer[] {
+        return this._editors;
     }
 
     async loadSubscribers(): Promise<void> {

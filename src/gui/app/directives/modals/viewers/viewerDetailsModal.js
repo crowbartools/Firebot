@@ -313,6 +313,13 @@
                             case "mod":
                                 roles.push(modRole);
                                 continue;
+                            case "editor":
+                                roles.push({
+                                    name: "Editor",
+                                    style: { color: '#bc70ff' },
+                                    rank: 1
+                                });
+                                continue;
                             case "sub":
                                 roles.push({
                                     name: "Subscriber",

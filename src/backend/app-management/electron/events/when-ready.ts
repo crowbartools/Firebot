@@ -152,6 +152,9 @@ export async function whenReady() {
     windowManagement.updateSplashScreenStatus("Loading channel moderators...");
     await twitchRolesManager.loadModerators();
 
+    windowManagement.updateSplashScreenStatus("Loading channel editors...");
+    await twitchRolesManager.loadEditors();
+
     windowManagement.updateSplashScreenStatus("Loading channel VIPs...");
     await twitchRolesManager.loadVips();
 

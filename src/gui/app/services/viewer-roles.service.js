@@ -112,6 +112,8 @@ const firebotRoleConstants = require("../../shared/firebot-roles");
                         return [accountAccess.accounts.streamer];
                     case "mod":
                         return backendCommunicator.fireEventSync("twitch-roles:get-moderators");
+                    case "editor":
+                        return backendCommunicator.fireEventSync("twitch-roles:get-editors");
                     case "vip":
                         return backendCommunicator.fireEventSync("twitch-roles:get-vips");
                     case "sub":

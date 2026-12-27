@@ -130,6 +130,7 @@ class TwitchChat extends EventEmitter {
             // While connected, we can just react to changes via chat messages/EventSub events
             await twitchRolesManager.loadVips();
             await twitchRolesManager.loadModerators();
+            await twitchRolesManager.loadEditors();
             await twitchRolesManager.loadSubscribers();
 
             // Load the current Shared Chat session

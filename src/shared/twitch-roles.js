@@ -12,6 +12,11 @@ const twitchRoles = [
         type: "twitch"
     },
     {
+        id: "editor",
+        name: "Editor",
+        type: "twitch"
+    },
+    {
         id: "vip",
         name: "VIP",
         type: "twitch"

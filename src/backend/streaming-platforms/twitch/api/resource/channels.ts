@@ -5,7 +5,8 @@ import {
     HelixChannelUpdate,
     HelixUser,
     HelixUserRelation,
-    HelixChannelFollower
+    HelixChannelFollower,
+    HelixChannelEditor
 } from "@twurple/api";
 import { ApiResourceBase } from './api-resource-base';
 import type { TwitchApi } from "../";
@@ -216,8 +217,29 @@ export class TwitchChannelsApi extends ApiResourceBase {
     }
 
     /**
+     * Gets all the editors in the streamer's channel.
+     */
+    async getEditors(): Promise<HelixChannelEditor[]> {
+        const editors: HelixChannelEditor[] = [];
+        const streamerId = this.accounts.streamer?.userId;
+
+        try {
+            if (streamerId == null) {
+                this.logger.warn("Unable to get channel editor list. Streamer is not logged in.");
+                return editors;
+            }
+
+            editors.push(...await this.streamerClient.channels.getChannelEditors(streamerId));
+        } catch (error) {
+            this.logger.error("Error getting editors", (error as Error).message);
+        }
+
+        return editors;
+    }
+
+    /**
      * Gets an optionally specified amount of followers of the streamer's channel.
-     * 
+     *
      * @param amount The amount of followers that need to be retrieved. When omitted, retrieves all followers.
      */
     async getFollowers(amount?: number): Promise<HelixChannelFollower[]> {
@@ -240,25 +262,25 @@ export class TwitchChannelsApi extends ApiResourceBase {
 
                 for (let i = 1; i < loopCount; i++) {
                     const response = await this.streamerClient.channels.getChannelFollowers(
-                        streamerId, 
-                        null, 
-                        { 
-                            limit: 100, 
-                            after: cursor 
+                        streamerId,
+                        null,
+                        {
+                            limit: 100,
+                            after: cursor
                         }
                     );
-                    
+
                     followers.push(...response.data);
                     cursor = response.cursor;
                 }
 
                 const remainder = amount % 100;
                 followers.push(...(await this.streamerClient.channels.getChannelFollowers(
-                    streamerId, 
-                    null, 
-                    { 
-                        limit: remainder, 
-                        after: cursor 
+                    streamerId,
+                    null,
+                    {
+                        limit: remainder,
+                        after: cursor
                     }
                 )).data);
             }
