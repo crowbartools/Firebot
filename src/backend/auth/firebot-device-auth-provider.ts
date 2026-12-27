@@ -1,8 +1,9 @@
-import { type AccessToken, getExpiryDateOfAccessToken, RefreshingAuthProvider } from "@twurple/auth";
+import { type AccessToken, getExpiryDateOfAccessToken } from "@twurple/auth";
 
 import type { AuthDetails, AuthProviderDefinition } from "../../types";
 
 import { AccountAccess } from "../common/account-access";
+import { DeviceAuthProvider } from "../streaming-platforms/twitch/auth/twitch-device-auth-provider";
 import { TwitchApi } from "../streaming-platforms/twitch/api";
 import { TwitchAuthProviders } from "../streaming-platforms/twitch/auth/twitch-auth";
 import frontendCommunicator from "../common/frontend-communicator";
@@ -16,8 +17,8 @@ type ValidationRequest = {
 class FirebotDeviceAuthProvider {
     private logger = LoggerCache.getLogger("Auth");
 
-    streamerProvider: RefreshingAuthProvider;
-    botProvider: RefreshingAuthProvider;
+    streamerProvider: DeviceAuthProvider;
+    botProvider: DeviceAuthProvider;
 
     private onRefresh(accountType: "streamer" | "bot", userId: string, token: AccessToken): void {
         const account = accountType === "streamer"
@@ -40,7 +41,7 @@ class FirebotDeviceAuthProvider {
         AccountAccess.updateAccount(accountType, account, false, true);
     }
 
-    async setupDeviceAuthProvider(): Promise<void> {
+    setupDeviceAuthProvider(): void {
         if (AccountAccess.getAccounts().streamer.loggedIn) {
             const streamerAcccount = AccountAccess.getAccounts().streamer;
 
@@ -48,17 +49,17 @@ class FirebotDeviceAuthProvider {
                 ? TwitchAuthProviders.streamerAccountProvider.scopes
                 : TwitchAuthProviders.streamerAccountProvider.scopes.split(" ");
 
-            this.streamerProvider = new RefreshingAuthProvider({
-                clientId: TwitchAuthProviders.twitchClientId
+            this.streamerProvider = new DeviceAuthProvider({
+                userId: streamerAcccount.userId,
+                clientId: TwitchAuthProviders.twitchClientId,
+                accessToken: {
+                    accessToken: streamerAcccount.auth.access_token,
+                    refreshToken: streamerAcccount.auth.refresh_token,
+                    expiresIn: streamerAcccount.auth.expires_in,
+                    obtainmentTimestamp: streamerAcccount.auth.obtainment_timestamp ?? Date.now(),
+                    scope: scopes
+                }
             });
-
-            await this.streamerProvider.addUserForToken({
-                accessToken: streamerAcccount.auth.access_token,
-                refreshToken: streamerAcccount.auth.refresh_token,
-                expiresIn: streamerAcccount.auth.expires_in,
-                obtainmentTimestamp: streamerAcccount.auth.obtainment_timestamp ?? Date.now(),
-                scope: scopes
-            }, ["chat"]);
 
             this.streamerProvider.onRefresh((userId, token) => this.onRefresh("streamer", userId, token));
             this.streamerProvider.onRefreshFailure((_userId, isENotFoundError) => {
@@ -78,17 +79,17 @@ class FirebotDeviceAuthProvider {
                 ? TwitchAuthProviders.botAccountProvider.scopes
                 : TwitchAuthProviders.botAccountProvider.scopes.split(" ");
 
-            this.botProvider = new RefreshingAuthProvider({
-                clientId: TwitchAuthProviders.twitchClientId
+            this.botProvider = new DeviceAuthProvider({
+                userId: botAcccount.userId,
+                clientId: TwitchAuthProviders.twitchClientId,
+                accessToken: {
+                    accessToken: botAcccount.auth.access_token,
+                    refreshToken: botAcccount.auth.refresh_token,
+                    expiresIn: botAcccount.auth.expires_in,
+                    obtainmentTimestamp: botAcccount.auth.obtainment_timestamp ?? Date.now(),
+                    scope: scopes
+                }
             });
-
-            await this.botProvider.addUserForToken({
-                accessToken: botAcccount.auth.access_token,
-                refreshToken: botAcccount.auth.refresh_token,
-                expiresIn: botAcccount.auth.expires_in,
-                obtainmentTimestamp: botAcccount.auth.obtainment_timestamp ?? Date.now(),
-                scope: scopes
-            }, ["chat"]);
 
             this.botProvider.onRefresh((userId, token) => this.onRefresh("bot", userId, token));
             this.botProvider.onRefreshFailure((_userId, isENotFoundError) => {
@@ -182,8 +183,8 @@ class FirebotDeviceAuthProvider {
 
 const firebotDeviceAuthProvider = new FirebotDeviceAuthProvider();
 
-AccountAccess.on("account-update", async () => {
-    await firebotDeviceAuthProvider.setupDeviceAuthProvider();
+AccountAccess.on("account-update", () => {
+    firebotDeviceAuthProvider.setupDeviceAuthProvider();
 });
 
 frontendCommunicator.on("validate-twitch-accounts", () => {
