@@ -199,6 +199,10 @@ router.route("/queues")
 router.route("/queues/:queueId")
     .get(queues.getQueueById);
 
+router.route("/queues/:queueId/trigger")
+    .get(queues.triggerQueue)
+    .post(queues.triggerQueue);
+
 router.route("/queues/:queueId/pause")
     .get(queues.pauseQueue)
     .post(queues.pauseQueue);

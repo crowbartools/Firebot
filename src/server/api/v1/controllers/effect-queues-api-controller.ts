@@ -34,6 +34,18 @@ export function getQueueById(req: Request, res: Response): void {
     res.json(EffectQueueConfigManager.getItem(req.params.queueId));
 }
 
+export function triggerQueue(req: Request, res: Response): void {
+    if (!checkQueue(req, res)) {
+        return;
+    }
+
+    const queueId = req.params.queueId;
+
+    effectQueueRunner.triggerQueue(queueId);
+
+    res.json(EffectQueueConfigManager.getItem(queueId));
+}
+
 export function pauseQueue(req: Request, res: Response): void {
     if (!checkQueue(req, res)) {
         return;
