@@ -1,7 +1,6 @@
 import { Request, Response } from "express";
 
 import type {
-    EffectList,
     Trigger
 } from "../../../../types";
 
@@ -31,42 +30,6 @@ export function getEffect(req: Request, res: Response): void {
     }
 
     res.json(effect.definition);
-};
-
-export async function runEffects(
-    req: Request<undefined, undefined, {
-        effects: EffectList;
-        triggerData: {
-            username: string;
-        };
-    }>,
-    res: Response
-): Promise<void> {
-    if (req.body?.effects != null) {
-
-        const triggerData = req.body?.triggerData ?? {} as { username: string };
-        if (triggerData.username == null) {
-            triggerData.username = "API Call";
-        }
-
-        const processEffectsRequest = {
-            trigger: {
-                type: "api",
-                metadata: triggerData
-            } as Trigger,
-            effects: req.body.effects
-        };
-
-        try {
-            await effectRunner.processEffects(processEffectsRequest);
-            res.status(200).send({ status: "success" });
-        } catch (error) {
-            const err = error as Error;
-            res.status(500).send({ status: "error", message: err.message });
-        }
-    } else {
-        res.status(400).send({ status: "error", message: "No effects provided." });
-    }
 };
 
 export function getPresetLists(req: Request, res: Response): void {

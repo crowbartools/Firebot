@@ -33,8 +33,7 @@ router.route("/status")
 import * as effects from "./controllers/effects-api-controller";
 
 router.route("/effects")
-    .get(effects.getEffects)
-    .post(effects.runEffects);
+    .get(effects.getEffects);
 
 router.route("/effects/preset")
     .get(effects.getPresetLists);
