@@ -124,7 +124,7 @@
         "node-cache": "^5.1.2",
         "node-hue-api": "^5.0.0-beta.16",
         "node-json-db": "^1.4.1",
-        "node-xlsx": "^0.24.0",
+        "node-xlsx": "^0.25.0",
         "obs-websocket-js": "^5.0.6",
         "qrcode": "^1.5.4",
         "roll": "^1.2.0",
