@@ -6,7 +6,8 @@ export function triggerAnnouncement(
     userDisplayName: string,
     twitchUserRoles: string[],
     messageText: string,
-    messageId: string
+    messageId: string,
+    announcementColor: string
 ): void {
     void EventManager.triggerEvent("twitch", "announcement", {
         username,
@@ -14,6 +15,7 @@ export function triggerAnnouncement(
         userDisplayName,
         twitchUserRoles,
         messageText,
-        messageId
+        messageId,
+        announcementColor
     });
 }

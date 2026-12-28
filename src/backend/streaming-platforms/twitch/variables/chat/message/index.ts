@@ -1,3 +1,4 @@
+import announcementColor from './announcement-color';
 import chatMessageAnimatedEmoteUrls from './chat-message-animated-emote-urls';
 import chatMessageEmoteNames from './chat-message-emote-names';
 import chatMessageEmoteUrls from './chat-message-emote-urls';
@@ -13,6 +14,7 @@ import whisperMessage from './whisper-message';
 import whisperRecipient from './whisper-recipient';
 
 export default [
+    announcementColor,
     chatMessageAnimatedEmoteUrls,
     chatMessageEmoteNames,
     chatMessageEmoteUrls,

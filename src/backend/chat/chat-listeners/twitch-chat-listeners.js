@@ -46,7 +46,8 @@ exports.setupChatListeners = (streamerChatClient, botChatClient) => {
             firebotChatMessage.userDisplayName,
             firebotChatMessage.roles,
             firebotChatMessage.rawText,
-            firebotChatMessage.id
+            firebotChatMessage.id,
+            firebotChatMessage.announcementColor
         );
     });
 
