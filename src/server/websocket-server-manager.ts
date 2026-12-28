@@ -20,6 +20,7 @@ import { WebSocketClient } from "./websocket-client";
 import { EffectManager } from "../backend/effects/effect-manager";
 import { EventManager } from "../backend/events/event-manager";
 import { ReplaceVariableManager } from "../backend/variables/replace-variable-manager";
+import { InternalBus } from "../backend/internal-bus";
 import frontendCommunicator from "../backend/common/frontend-communicator";
 import { LoggerCache } from "../backend/logger-cache";
 
@@ -216,6 +217,8 @@ class WebSocketServerManager extends EventEmitter {
                 this.refreshAllOverlays();
             }
         });
+
+        InternalBus.on("event-triggered", event => this.triggerEvent("event-triggered", event));
     }
 
     sendToOverlay(eventName: string, meta: Record<string, unknown> = {}, overlayInstance: string = null) {

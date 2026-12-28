@@ -10,6 +10,7 @@ import type {
 import { AccountAccess } from "../common/account-access";
 import { EventsAccess } from "./events-access";
 import eventsRouter from "./events-router";
+import { InternalBus } from "../internal-bus";
 import frontendCommunicator from "../common/frontend-communicator";
 import { LoggerCache } from "../logger-cache";
 import { flattenArray, simpleClone } from "../utils";
@@ -199,6 +200,13 @@ class EventManager extends TypedEmitter<{
         if (!isManual && !isRetrigger) {
             if (!eventsRouter.cacheActivityFeedEvent(source, event, meta)) {
                 this.emit("event-triggered", {
+                    event,
+                    source,
+                    meta,
+                    isManual,
+                    isRetrigger
+                });
+                InternalBus.emit("event-triggered", {
                     event,
                     source,
                     meta,

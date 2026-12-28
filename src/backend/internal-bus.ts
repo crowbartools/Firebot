@@ -1,4 +1,8 @@
-import { ChannelPoll, ChannelPrediction } from "../types";
+import {
+    ChannelPoll,
+    ChannelPrediction,
+    type TriggeredEvent
+} from "../types";
 import { TypedEmitter } from "tiny-typed-emitter";
 
 type Events = {
@@ -9,6 +13,7 @@ type Events = {
     'channel-prediction-progress': (prediction: ChannelPrediction) => void;
     'channel-prediction-lock': (prediction: ChannelPrediction) => void;
     'channel-prediction-end': (prediction: ChannelPrediction) => void;
+    'event-triggered': (event: TriggeredEvent) => void;
 };
 
 class InternalBus extends TypedEmitter<Events> {
