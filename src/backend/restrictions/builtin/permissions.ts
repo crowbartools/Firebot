@@ -19,6 +19,7 @@ const model: RestrictionType<{
     username: string;
     roleIds: string[];
     ranks: Rank[];
+    requireAll?: boolean;
 }> = {
     definition: {
         id: "firebot:permissions",
@@ -71,7 +72,7 @@ const model: RestrictionType<{
                 <div id="roles" class="modal-subheader mt-4" style="padding: 0 0 4px 0">
                     Ranks
                 </div>
-                <div class="viewer-group-list">
+                <div class="viewer-group-list mb-4">
                     <div ng-show="hasRankLadders" style="margin-bottom: 10px;" ng-repeat="ladder in rankLadders">
                         <div style="font-size: 16px;font-weight: 900;color: #b9b9b9;font-family: 'Quicksand';margin-bottom: 5px;">{{ladder.name}}</div>
                         <label ng-repeat="rank in ladder.ranks" class="control-fb control--checkbox">{{rank.name}}
@@ -83,6 +84,12 @@ const model: RestrictionType<{
                         <div style="font-size: 16px;font-weight: 900;color: #b9b9b9;font-family: 'Quicksand';margin-bottom: 5px;">No ranks saved.</div>
                     </div>
                 </div>
+
+                <firebot-checkbox
+                    label="Require Every Selected Role/Rank"
+                    tooltip="Restriction will only pass if the viewer has every selected role and/or rank."
+                    model="restriction.requireAll"
+                />
             </div>
 
             <div ng-if="restriction.mode === 'viewer'">
@@ -104,6 +111,10 @@ const model: RestrictionType<{
 
         if (!$scope.restriction.ranks) {
             $scope.restriction.ranks = [];
+        }
+
+        if ($scope.restriction.requireAll == null) {
+            $scope.restriction.requireAll = false;
         }
 
         $scope.hasCustomRoles = viewerRolesService.getCustomRoles().length > 0;
@@ -231,12 +242,14 @@ const model: RestrictionType<{
             ].filter(r => r != null);
 
             const expectedRoleIds = restrictionData.roleIds || [];
-            const hasARole = allRoles.some(r => expectedRoleIds.includes(r.id));
+            const hasRoles = restrictionData.requireAll === true
+                ? expectedRoleIds.every(e => allRoles.some(r => e === r.id))
+                : allRoles.some(r => expectedRoleIds.includes(r.id));
 
             const expectedRanks = (restrictionData.ranks || [])
                 .filter(r => rankManager.getItem(r.ladderId) != null);
 
-            let hasARank = false;
+            let hasRanks = false;
 
             const viewer = await viewerDatabase.getViewerById(userId);
             if (viewer) {
@@ -246,8 +259,12 @@ const model: RestrictionType<{
                     if (ladder != null) {
                         const rank = ladder.getRank(rankDetails.rankId);
                         if (rank != null) {
-                            hasARank = viewerDatabase.viewerHasRank(viewer, ladder.id, rank.id);
-                            if (hasARank) {
+                            hasRanks = viewerDatabase.viewerHasRank(viewer, ladder.id, rank.id);
+                            // If one is true, the other has to be false:
+                            // If we DO require all, missing a rank FAILS the check
+                            // If we DON'T require all, having a rank SUCCEEDS the check
+                            // In either case, we bail
+                            if (!!restrictionData.requireAll !== hasRanks) {
                                 break;
                             }
                         }
@@ -255,7 +272,11 @@ const model: RestrictionType<{
                 }
             }
 
-            if (hasARole || hasARank) {
+            if (restrictionData.requireAll === true) {
+                if ((hasRoles || !expectedRoleIds.length) && (hasRanks || !expectedRanks.length)) {
+                    return { success: true };
+                }
+            } else if (hasRoles || hasRanks) {
                 return { success: true };
             }
 
